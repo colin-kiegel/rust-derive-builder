@@ -60,3 +60,38 @@ fn generic_struct() {
         }
     );
 }
+
+#[test]
+fn default_option_preserves_required_fields_and_explicit_defaults() {
+    #[derive(Builder)]
+    #[builder(setter(into, strip_option, default_option))]
+    struct Request {
+        name: String,
+        limit: Option<u8>,
+        offset: std::option::Option<u8>,
+        #[builder(default = "Some(5)")]
+        count: core::option::Option<u8>,
+    }
+
+    assert!(RequestBuilder::default().build().is_err());
+    let mut builder = RequestBuilder::default();
+    let request = builder.name("example").build().unwrap();
+    assert_eq!(request.name, "example");
+    assert_eq!(request.limit, None);
+    assert_eq!(request.offset, None);
+    assert_eq!(request.count, Some(5));
+    assert_eq!(builder.limit(3u8).build().unwrap().limit, Some(3));
+}
+
+#[test]
+fn default_option_without_stripping_respects_struct_default() {
+    #[derive(Builder)]
+    #[builder(setter(default_option), default = "Request { limit: Some(7) }")]
+    struct Request {
+        limit: Option<u8>,
+    }
+
+    let mut builder = RequestBuilder::default();
+    assert_eq!(builder.build().unwrap().limit, Some(7));
+    assert_eq!(builder.limit(None).build().unwrap().limit, None);
+}
