@@ -325,9 +325,25 @@
 //!     });
 //! }
 //! ```
-//! If you want to set the value to None when unset, then enable `default` on this field (or do not use `strip_option`).
+//! To default an unset `Option` field to `None`, use `#[builder(default)]` on the field.
+//! To do this for all optional fields, use `#[builder(setter(default_option))]` on the struct.
+//! Explicit field and struct defaults take precedence. This works with or without `strip_option`.
 //!
-//! Limitation: only the `Option` type name is supported, not type alias nor `std::option::Option`.
+//! ```rust
+//! # use derive_builder::Builder;
+//! #[derive(Builder)]
+//! #[builder(setter(strip_option, default_option))]
+//! struct Request {
+//!     id: u32,
+//!     limit: Option<u32>,
+//! }
+//!
+//! let request = RequestBuilder::default().id(42).build().unwrap();
+//! assert_eq!(request.limit, None);
+//! ```
+//!
+//! Both options recognize `Option`, `std::option::Option` and `core::option::Option`.
+//! Type aliases are not recognized.
 //!
 //! ## Fallible Setters
 //!

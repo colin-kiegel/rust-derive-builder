@@ -257,6 +257,8 @@ pub struct StructLevelSetter {
     ///
     /// ```
     strip_option: Option<bool>,
+    /// Default unset Option fields to None unless a field or struct default applies.
+    default_option: Flag,
     /// If `true`, setters will only be generated for fields that opt-in.
     skip: Option<bool>,
 }
@@ -992,7 +994,16 @@ impl<'a> FieldWithDefaults<'a> {
             field_enabled: self.field_enabled(),
             field_ident: self.field_ident(),
             builder_pattern: self.pattern(),
-            default_value: self.field.default.as_ref(),
+            default_value: self.field.default.as_ref().or_else(|| {
+                if self.parent.setter.default_option.is_present()
+                    && !self.use_parent_default()
+                    && crate::setter::extract_type_from_option(&self.field.ty).is_some()
+                {
+                    Some(&DefaultExpression::Trait)
+                } else {
+                    None
+                }
+            }),
             use_default_struct: self.use_parent_default(),
             conversion: self.conversion(),
             custom_error_type_span: self.parent.build_fn.error.as_ref().and_then(|err_ty| {
