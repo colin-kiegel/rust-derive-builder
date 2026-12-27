@@ -48,3 +48,18 @@ fn new_then_set_succeeds() {
         }
     );
 }
+
+// Model an attribute macro that removes the annotated impl block.
+// The private constructor should remain available to Default.
+#[allow(dead_code)]
+#[derive(Builder)]
+#[builder_impl_attr(cfg(any()))]
+struct HiddenMethods<T> {
+    value: T,
+}
+
+#[test]
+fn impl_attributes_leave_default_constructor_available() {
+    let builder = HiddenMethodsBuilder::<String>::default();
+    assert_eq!(builder.value, None);
+}

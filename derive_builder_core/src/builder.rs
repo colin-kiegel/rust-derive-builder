@@ -207,20 +207,44 @@ impl<'a> ToTokens for Builder<'a> {
             #[cfg(not(feature = "clippy"))]
             tokens.append_all(quote!(#[allow(clippy::all)]));
 
+            let constructor = quote! {
+                /// Create an empty builder, with all fields set to `None` or `PhantomData`.
+                fn #create_empty() -> Self {
+                    Self {
+                        #(#builder_field_initializers)*
+                    }
+                }
+            };
+
+            // Attribute macros on the public methods may reject associated
+            // functions without a receiver. Keep the private helper out of
+            // their input, without generating an extra impl in the common case.
+            let (inline, separate) = if impl_attrs.is_empty() {
+                (Some(constructor), None)
+            } else {
+                (None, Some(constructor))
+            };
+
             tokens.append_all(quote!(
                 #(#impl_attrs)*
                 #[allow(dead_code)]
                 impl #impl_generics #builder_ident #impl_ty_generics #impl_where_clause {
                     #(#functions)*
-
-                    /// Create an empty builder, with all fields set to `None` or `PhantomData`.
-                    fn #create_empty() -> Self {
-                        Self {
-                            #(#builder_field_initializers)*
-                        }
-                    }
+                    #inline
                 }
             ));
+
+            if let Some(constructor) = separate {
+                #[cfg(not(feature = "clippy"))]
+                tokens.append_all(quote!(#[allow(clippy::all)]));
+
+                tokens.append_all(quote!(
+                    #[allow(dead_code)]
+                    impl #impl_generics #builder_ident #impl_ty_generics #impl_where_clause {
+                        #constructor
+                    }
+                ));
+            }
 
             if self.impl_default {
                 tokens.append_all(quote!(

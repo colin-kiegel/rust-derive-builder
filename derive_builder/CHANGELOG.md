@@ -2,6 +2,9 @@
 All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+## [Unreleased]
+- Keep the private builder constructor outside the block annotated with `builder_impl_attr` #355
+
 ## [0.20.2] - 2024-10-08
 - Allow unquoted expressions in `builder(default = ...)` #331
 
