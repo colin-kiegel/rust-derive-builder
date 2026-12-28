@@ -134,3 +134,39 @@ mod struct_level {
         assert_eq!(ipsum.not_type_default, None);
     }
 }
+
+#[test]
+fn option_to_none_preserves_required_fields_and_explicit_defaults() {
+    #[derive(Builder)]
+    #[builder(default(option_to_none), setter(into, strip_option))]
+    struct Request {
+        name: String,
+        limit: Option<u8>,
+        offset: std::option::Option<u8>,
+        #[builder(default = "Some(5)")]
+        count: core::option::Option<u8>,
+    }
+
+    assert!(RequestBuilder::default().build().is_err());
+    let mut builder = RequestBuilder::default();
+    let request = builder.name("example").build().unwrap();
+    assert_eq!(request.name, "example");
+    assert_eq!(request.limit, None);
+    assert_eq!(request.offset, None);
+    assert_eq!(request.count, Some(5));
+    assert_eq!(builder.limit(3u8).build().unwrap().limit, Some(3));
+}
+
+#[test]
+fn option_to_none_without_stripping() {
+    #[derive(Builder)]
+    #[builder(default(option_to_none))]
+    struct Request {
+        limit: core::option::Option<u8>,
+    }
+
+    let mut builder = RequestBuilder::default();
+    assert_eq!(builder.build().unwrap().limit, None);
+    assert_eq!(builder.limit(Some(7)).build().unwrap().limit, Some(7));
+    assert_eq!(builder.limit(None).build().unwrap().limit, None);
+}

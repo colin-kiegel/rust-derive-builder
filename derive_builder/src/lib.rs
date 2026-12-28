@@ -326,24 +326,9 @@
 //! }
 //! ```
 //! To default an unset `Option` field to `None`, use `#[builder(default)]` on the field.
-//! To do this for all optional fields, use `#[builder(setter(default_option))]` on the struct.
-//! Explicit field and struct defaults take precedence. This works with or without `strip_option`.
+//! See [Default Values](#default-values) to apply this to all optional fields.
 //!
-//! ```rust
-//! # use derive_builder::Builder;
-//! #[derive(Builder)]
-//! #[builder(setter(strip_option, default_option))]
-//! struct Request {
-//!     id: u32,
-//!     limit: Option<u32>,
-//! }
-//!
-//! let request = RequestBuilder::default().id(42).build().unwrap();
-//! assert_eq!(request.limit, None);
-//! ```
-//!
-//! Both options recognize `Option`, `std::option::Option` and `core::option::Option`.
-//! Type aliases are not recognized.
+//! `strip_option` recognizes `Option`, `std::option::Option` and `core::option::Option`, but not type aliases.
 //!
 //! ## Fallible Setters
 //!
@@ -411,6 +396,28 @@
 //!         ipsum: 42,
 //!     });
 //! }
+//! ```
+//!
+//! ### Defaulting optional fields to None
+//!
+//! Use `#[builder(default(option_to_none))]` on the struct to default unset `Option`
+//! fields to `None` without requiring the struct to implement `Default`. Other fields
+//! remain required unless they have their own defaults. Explicit field defaults take
+//! precedence. This replaces a struct-level `default` or `default = ...`.
+//!
+//! This works with or without `strip_option` and recognizes the same type paths.
+//!
+//! ```rust
+//! # use derive_builder::Builder;
+//! #[derive(Builder)]
+//! #[builder(default(option_to_none), setter(strip_option))]
+//! struct Request {
+//!     id: u32,
+//!     limit: Option<u32>,
+//! }
+//!
+//! let request = RequestBuilder::default().id(42).build().unwrap();
+//! assert_eq!(request.limit, None);
 //! ```
 //!
 //! ### Tips on Defaults
