@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
-- Add `#[builder(setter(default_option))]` to default unset optional fields to `None` #354
+- Add `#[builder(default(option_to_none))]` to default unset optional fields to `None` #354
 
 ## [0.20.2] - 2024-10-08
 - Allow unquoted expressions in `builder(default = ...)` #331

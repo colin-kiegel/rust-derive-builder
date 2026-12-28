@@ -257,8 +257,6 @@ pub struct StructLevelSetter {
     ///
     /// ```
     strip_option: Option<bool>,
-    /// Default unset Option fields to None unless a field or struct default applies.
-    default_option: Flag,
     /// If `true`, setters will only be generated for fields that opt-in.
     skip: Option<bool>,
 }
@@ -582,6 +580,27 @@ impl TryFrom<Vec<Attribute>> for StructForwardedAttrs {
     }
 }
 
+#[derive(Debug, Clone, FromMeta)]
+struct StructDefaultMeta {
+    option_to_none: Flag,
+}
+
+/// A struct can supply a default instance or specify which fields get defaults.
+#[derive(Debug, Clone)]
+enum StructDefault {
+    Expression(DefaultExpression),
+    Fields(StructDefaultMeta),
+}
+
+impl FromMeta for StructDefault {
+    fn from_meta(meta: &Meta) -> darling::Result<Self> {
+        match meta {
+            Meta::List(_) => StructDefaultMeta::from_meta(meta).map(Self::Fields),
+            _ => DefaultExpression::from_meta(meta).map(Self::Expression),
+        }
+    }
+}
+
 #[derive(Debug, Clone, FromDeriveInput)]
 #[darling(
     attributes(builder),
@@ -661,8 +680,8 @@ pub struct Options {
     #[darling(default)]
     setter: StructLevelSetter,
 
-    /// Struct-level value to use in place of any unfilled fields
-    default: Option<DefaultExpression>,
+    /// Defaults for unfilled fields.
+    default: Option<StructDefault>,
 
     /// Desired visibility of the builder struct.
     ///
@@ -798,6 +817,13 @@ impl Options {
         }
     }
 
+    fn default_expression(&self) -> Option<&DefaultExpression> {
+        match &self.default {
+            Some(StructDefault::Expression(expr)) => Some(expr),
+            _ => None,
+        }
+    }
+
     fn as_build_method(&self) -> BuildMethod<'_> {
         let (_, ty_generics, _) = self.generics.split_for_impl();
         BuildMethod {
@@ -817,7 +843,7 @@ impl Options {
                 include_str!("doc_tpl/builder_method.md"),
                 struct_name = self.ident
             ))),
-            default_struct: self.default.as_ref(),
+            default_struct: self.default_expression(),
             validate_fn: self.build_fn.validate.as_ref(),
         }
     }
@@ -963,7 +989,7 @@ impl<'a> FieldWithDefaults<'a> {
     }
 
     pub fn use_parent_default(&self) -> bool {
-        self.field.default.is_none() && self.parent.default.is_some()
+        self.field.default.is_none() && self.parent.default_expression().is_some()
     }
 }
 
@@ -994,16 +1020,20 @@ impl<'a> FieldWithDefaults<'a> {
             field_enabled: self.field_enabled(),
             field_ident: self.field_ident(),
             builder_pattern: self.pattern(),
-            default_value: self.field.default.as_ref().or_else(|| {
-                if self.parent.setter.default_option.is_present()
-                    && !self.use_parent_default()
-                    && crate::setter::extract_type_from_option(&self.field.ty).is_some()
-                {
-                    Some(&DefaultExpression::Trait)
-                } else {
-                    None
-                }
-            }),
+            default_value: self
+                .field
+                .default
+                .as_ref()
+                .or_else(|| match &self.parent.default {
+                    Some(StructDefault::Fields(meta))
+                        if meta.option_to_none.is_present()
+                            && crate::setter::extract_type_from_option(&self.field.ty)
+                                .is_some() =>
+                    {
+                        Some(&DefaultExpression::Trait)
+                    }
+                    _ => None,
+                }),
             use_default_struct: self.use_parent_default(),
             conversion: self.conversion(),
             custom_error_type_span: self.parent.build_fn.error.as_ref().and_then(|err_ty| {
@@ -1036,5 +1066,31 @@ impl<'a> Iterator for FieldIter<'a> {
             parent: self.0,
             field,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Options;
+    use darling::FromDeriveInput;
+
+    #[test]
+    fn option_to_none_rejects_other_struct_defaults_and_unknown_flags() {
+        for attr in &[
+            quote!(default, default(option_to_none)),
+            quote!(default(option_to_none), default = make_default()),
+            quote!(default(unknown)),
+            quote!(setter(default_option)),
+        ] {
+            let input = parse_quote! {
+                #[builder(#attr)]
+                struct Request { limit: Option<u8> }
+            };
+            assert!(
+                Options::from_derive_input(&input).is_err(),
+                "accepted {}",
+                attr
+            );
+        }
     }
 }
