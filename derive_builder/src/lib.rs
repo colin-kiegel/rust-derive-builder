@@ -303,6 +303,7 @@
 //!
 //! You can avoid wrapping values in `Some(...)` for fields of type `Option<T>`. It's as simple as adding
 //! `#[builder(setter(strip_option))]` to either a single field or the whole struct.
+//! `strip_option` recognizes `Option`, `std::option::Option` and `core::option::Option`, but not type aliases.
 //!
 //! ```rust
 //! # use derive_builder::Builder;
@@ -327,8 +328,6 @@
 //! ```
 //! To default an unset `Option` field to `None`, use `#[builder(default)]` on the field.
 //! See [Default Values](#default-values) to apply this to all optional fields.
-//!
-//! `strip_option` recognizes `Option`, `std::option::Option` and `core::option::Option`, but not type aliases.
 //!
 //! ## Fallible Setters
 //!
@@ -405,12 +404,12 @@
 //! remain required unless they have their own defaults. Explicit field defaults take
 //! precedence. This replaces a struct-level `default` or `default = ...`.
 //!
-//! This works with or without `strip_option` and recognizes the same type paths.
+//! This recognizes the same paths as `strip_option`.
 //!
 //! ```rust
 //! # use derive_builder::Builder;
 //! #[derive(Builder)]
-//! #[builder(default(option_to_none), setter(strip_option))]
+//! #[builder(default(option_to_none))]
 //! struct Request {
 //!     id: u32,
 //!     limit: Option<u32>,
