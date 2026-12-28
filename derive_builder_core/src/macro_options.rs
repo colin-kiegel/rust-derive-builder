@@ -15,7 +15,7 @@ use crate::{
     Each, FieldConversion, Initializer, Setter,
 };
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 enum VisibilityAttr {
     /// `public`
     Public(Span),
@@ -23,6 +23,7 @@ enum VisibilityAttr {
     Private,
     /// `vis = "pub(crate)"`
     Explicit(syn::Visibility),
+    #[default]
     None,
 }
 
@@ -36,12 +37,6 @@ impl VisibilityAttr {
             Self::Explicit(v) => Some(Cow::Borrowed(v)),
             Self::None => None,
         }
-    }
-}
-
-impl Default for VisibilityAttr {
-    fn default() -> Self {
-        Self::None
     }
 }
 
