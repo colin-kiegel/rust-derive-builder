@@ -495,6 +495,61 @@
 //!
 //! Additionally if you want to make the build method private you can apply `#[builder(build_fn(private))]`.
 //!
+//! ## Custom Constructors
+//!
+//! By default, `derive_builder` implements [`Default`] for the generated builder by delegating to
+//! a private inherent method named `create_empty`, which initializes all builder fields to `None`
+//! (or `PhantomData`).
+//!
+//! If you want to require certain fields up front via your own constructor instead of exposing
+//! `Default`, add `#[builder(custom_constructor)]` at the struct level to suppress the generated
+//! `Default` implementation. You can still call the private `create_empty` method from your own
+//! `impl` blocks (using struct update syntax `..Self::create_empty()`) to initialize the
+//! remaining fields.
+//!
+//! You can rename that private helper method with `#[builder(create_empty = "empty")]`
+//! to avoid a name collision or match your preferred naming.
+//!
+//! ```rust
+//! # use derive_builder::Builder;
+//! #
+//! #[derive(Builder, Debug, PartialEq)]
+//! #[builder(
+//!     custom_constructor,
+//!     create_empty = "empty",
+//!     build_fn(private, name = "fallible_build")
+//! )]
+//! struct Lorem {
+//!     #[builder(setter(custom))]
+//!     ipsum: u32,
+//!     #[builder(default)]
+//!     dolor: bool,
+//! }
+//!
+//! impl LoremBuilder {
+//!     pub fn new(ipsum: u32) -> Self {
+//!         Self {
+//!             ipsum: Some(ipsum),
+//!             ..Self::empty()
+//!         }
+//!     }
+//!
+//!     pub fn build(&self) -> Lorem {
+//!         self.fallible_build()
+//!             .expect("all required fields were initialized")
+//!     }
+//! }
+//!
+//! fn main() {
+//!     let x = LoremBuilder::new(42).dolor(true).build();
+//!
+//!     assert_eq!(x, Lorem {
+//!         ipsum: 42,
+//!         dolor: true,
+//!     });
+//! }
+//! ```
+//!
 //! ## Pre-Build Validation
 //!
 //! If you're using the provided `build` method, you can declare
