@@ -485,8 +485,8 @@
 //! `impl` blocks (using struct update syntax `..Self::create_empty()`) to initialize the
 //! remaining fields.
 //!
-//! You can rename that private helper method with `#[builder(create_empty = "empty")]`, for
-//! example to avoid a name collision or match your preferred naming.
+//! You can rename that private helper method with `#[builder(create_empty = "empty")]`
+//! to avoid a name collision or match your preferred naming.
 //!
 //! ```rust
 //! # use derive_builder::Builder;
