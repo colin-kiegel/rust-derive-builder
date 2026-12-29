@@ -232,7 +232,7 @@ fn wrap_expression_in_some(crate_root: &syn::Path, bare_value: impl ToTokens) ->
 // We cannot know for sure that this is an Option.
 // The user could, for example, `type MaybeString = std::option::Option<String>`
 // We cannot handle those arbitrary names.
-fn extract_type_from_option(ty: &syn::Type) -> Option<&syn::Type> {
+pub(crate) fn extract_type_from_option(ty: &syn::Type) -> Option<&syn::Type> {
     use syn::punctuated::Pair;
     use syn::token::PathSep;
     use syn::{GenericArgument, Path, PathArguments, PathSegment};

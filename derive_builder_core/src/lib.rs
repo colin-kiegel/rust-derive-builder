@@ -16,7 +16,8 @@
 //! [`derive_builder_core`]: https://!crates.io/crates/derive_builder_core
 
 #![deny(warnings, missing_docs)]
-// Uninlined format args are required to maintain MSRV of 1.56
+// Uninlined format args were required to maintain MSRV of 1.56
+// Once the existing ones are updated, this can be removed.
 #![allow(clippy::uninlined_format_args)]
 #![cfg_attr(test, recursion_limit = "100")]
 
