@@ -5,6 +5,7 @@ This project adheres to [Semantic Versioning](http://semver.org/).
 ## [Unreleased]
 - Bump MSRV to 1.71.0
 - Add `#[builder(default(option_to_none))]` to default unset optional fields to `None` #354
+- **BREAKING CHANGE** Move the private builder constructor `create_empty` to its own impl block, which does not receive attributes from `builder_impl_attr`. This is done to support PyO3 use-cases where having a private method in the impl block causes issues #355
 
 ## [0.20.2] - 2024-10-08
 - Allow unquoted expressions in `builder(default = ...)` #331

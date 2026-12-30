@@ -212,7 +212,16 @@ impl<'a> ToTokens for Builder<'a> {
                 #[allow(dead_code)]
                 impl #impl_generics #builder_ident #impl_ty_generics #impl_where_clause {
                     #(#functions)*
+                }
+            ));
 
+            // Attribute macros on the public methods may reject a receiverless constructor.
+            #[cfg(not(feature = "clippy"))]
+            tokens.append_all(quote!(#[allow(clippy::all)]));
+
+            tokens.append_all(quote!(
+                #[allow(dead_code)]
+                impl #impl_generics #builder_ident #impl_ty_generics #impl_where_clause {
                     /// Create an empty builder, with all fields set to `None` or `PhantomData`.
                     fn #create_empty() -> Self {
                         Self {
@@ -396,7 +405,15 @@ mod tests {
                 fn bar () -> {
                     unimplemented!()
                 }
+            }
+        ));
 
+        #[cfg(not(feature = "clippy"))]
+        result.append_all(quote!(#[allow(clippy::all)]));
+
+        result.append_all(quote!(
+            #[allow(dead_code)]
+            impl FooBuilder {
                 /// Create an empty builder, with all fields set to `None` or `PhantomData`.
                 fn create_empty() -> Self {
                     Self {
@@ -498,7 +515,15 @@ mod tests {
                         fn bar () -> {
                             unimplemented!()
                         }
+                    }
+                ));
 
+                #[cfg(not(feature = "clippy"))]
+                result.append_all(quote!(#[allow(clippy::all)]));
+
+                result.append_all(quote!(
+                    #[allow(dead_code)]
+                    impl FooBuilder {
                         /// Create an empty builder, with all fields set to `None` or `PhantomData`.
                         fn empty() -> Self {
                             Self {
@@ -558,7 +583,15 @@ mod tests {
                         fn bar() -> {
                             unimplemented!()
                         }
+                    }
+                ));
 
+                #[cfg(not(feature = "clippy"))]
+                result.append_all(quote!(#[allow(clippy::all)]));
+
+                result.append_all(quote!(
+                    #[allow(dead_code)]
+                    impl<'a, T: Debug + ::db::export::core::clone::Clone> FooBuilder<'a, T> where T: PartialEq {
                         /// Create an empty builder, with all fields set to `None` or `PhantomData`.
                         fn create_empty() -> Self {
                             Self {
@@ -621,7 +654,18 @@ mod tests {
                         fn bar() -> {
                             unimplemented!()
                         }
+                    }
+                ));
 
+                #[cfg(not(feature = "clippy"))]
+                result.append_all(quote!(#[allow(clippy::all)]));
+
+                result.append_all(quote!(
+                    #[allow(dead_code)]
+                    impl<'a, T: 'a + Default + ::db::export::core::clone::Clone> FooBuilder<'a, T>
+                    where
+                        T: PartialEq
+                    {
                         /// Create an empty builder, with all fields set to `None` or `PhantomData`.
                         fn create_empty() -> Self {
                             Self {
@@ -682,7 +726,16 @@ mod tests {
                         fn bar() -> {
                             unimplemented!()
                         }
+                    }
+                ));
 
+                #[cfg(not(feature = "clippy"))]
+                result.append_all(quote!(#[allow(clippy::all)]));
+
+                result.append_all(quote!(
+                    #[allow(dead_code)]
+                    impl<T: ::db::export::core::clone::Clone> FooBuilder<T>
+                    {
                         /// Create an empty builder, with all fields set to `None` or `PhantomData`.
                         fn create_empty() -> Self {
                             Self {
@@ -742,7 +795,15 @@ mod tests {
                         fn bar() -> {
                             unimplemented!()
                         }
+                    }
+                ));
 
+                #[cfg(not(feature = "clippy"))]
+                result.append_all(quote!(#[allow(clippy::all)]));
+
+                result.append_all(quote!(
+                    #[allow(dead_code)]
+                    impl<'a, T: Debug> FooBuilder<'a, T> where T: PartialEq {
                         /// Create an empty builder, with all fields set to `None` or `PhantomData`.
                         fn create_empty() -> Self {
                             Self {
@@ -804,7 +865,15 @@ mod tests {
                         fn bar () -> {
                             unimplemented!()
                         }
+                    }
+                ));
 
+                #[cfg(not(feature = "clippy"))]
+                result.append_all(quote!(#[allow(clippy::all)]));
+
+                result.append_all(quote!(
+                    #[allow(dead_code)]
+                    impl FooBuilder {
                         /// Create an empty builder, with all fields set to `None` or `PhantomData`.
                         fn create_empty() -> Self {
                             Self {

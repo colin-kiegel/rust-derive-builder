@@ -599,7 +599,9 @@
 //! You can set attributes on elements of the builder using the `builder_*_attr` attributes:
 //!
 //! - `builder_struct_attr` adds attributes after `#[derive(...)]` on the builder struct.
-//! - `builder_impl_attr` adds attributes on the `impl` block
+//! - `builder_impl_attr` adds attributes to the `impl` block for setters and the build method.
+//!   The private `create_empty` helper always has a separate `impl`,
+//!   so attribute macros such as `#[pymethods]` do not see the helper.
 //! - `builder_field_attr` adds attributes to field declarations in the builder struct.
 //! - `builder_setter_attr` adds attributes to the setter in the `impl` block.
 //!
