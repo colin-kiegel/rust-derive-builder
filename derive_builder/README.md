@@ -60,16 +60,6 @@ impl ChannelBuilder {
         &self,
     ) -> Result<Channel, ChannelBuilderError> {
         Ok(Channel {
-            id: match self.id {
-                Some(ref value) => Clone::clone(value),
-                None => {
-                    return Err(
-                        Into::into(
-                            ::derive_builder::UninitializedFieldError::from("id"),
-                        ),
-                    )
-                }
-            },
             token: match self.token {
                 Some(ref value) => Clone::clone(value),
                 None => {
