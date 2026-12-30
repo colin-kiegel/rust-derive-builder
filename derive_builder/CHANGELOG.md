@@ -3,6 +3,7 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+- Correct the generated `ChannelBuilder` example in the README by removing a nonexistent field.
 - Bump MSRV to 1.71.0
 - Add `#[builder(default(option_to_none))]` to default unset optional fields to `None` #354
 
