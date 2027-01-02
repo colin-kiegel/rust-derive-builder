@@ -1,7 +1,7 @@
 #![allow(clippy::useless_let_if_seq)]
 use std::borrow::Cow;
 
-use proc_macro2::{Span, TokenStream};
+use proc_macro2::TokenStream;
 use quote::{ToTokens, TokenStreamExt};
 
 use crate::{BuilderFieldType, BuilderPattern, Each};
@@ -149,7 +149,7 @@ impl<'a> ToTokens for Setter<'a> {
             if self.try_setter {
                 let try_ty_params =
                     quote!(<VALUE: #crate_root::export::core::convert::TryInto<#ty>>);
-                let try_ident = syn::Ident::new(&format!("try_{}", ident), Span::call_site());
+                let try_ident = quote::format_ident!("try_{}", ident);
 
                 let mut converted = quote! {converted};
                 if builder_field_is_option {
