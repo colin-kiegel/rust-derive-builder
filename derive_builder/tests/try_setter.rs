@@ -90,3 +90,24 @@ fn renamed() {
 struct MaybeIpsum {
     pub source: Option<MyAddr>,
 }
+
+#[derive(Debug, PartialEq, Builder)]
+#[builder(try_setter, setter(into))]
+struct RawIdent {
+    pub r#type: MyAddr,
+}
+
+#[test]
+fn try_setter_with_raw_identifier_field() {
+    let value = RawIdentBuilder::default()
+        .try_type("1.2.3.4")
+        .unwrap()
+        .build()
+        .unwrap();
+    assert_eq!(
+        value,
+        RawIdent {
+            r#type: MyAddr(IpAddr::from_str("1.2.3.4").unwrap())
+        }
+    );
+}
